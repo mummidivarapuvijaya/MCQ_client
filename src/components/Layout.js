@@ -17,7 +17,7 @@ function Layout({ children }) {
   return (
     <div className="page">
       <nav className="navbar-custom">
-        <div className="navbar-brand">Havi Tech Solution</div>
+        <div className="navbar-brand">Hanvi Tech Solution</div>
         <div className="navbar-links">
           <NavLink to="/" className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>Home</NavLink>
           <NavLink to="/auth/register" className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}>Register</NavLink>
