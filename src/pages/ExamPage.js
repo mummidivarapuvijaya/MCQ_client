@@ -84,7 +84,7 @@ function ExamPage() {
           <div><strong>Policy:</strong> 2 warnings, then exam auto-cancel.</div>
         </div>
       ) : null}
-      {examQuestions.length > 0 ? (
+      {examQuestions.length > 0 && !submitResult ? (
         <div className="mt-3">
           <h5>Questions</h5>
           {examQuestions.map((q, idx) => (
