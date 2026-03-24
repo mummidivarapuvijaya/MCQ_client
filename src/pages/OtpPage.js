@@ -27,11 +27,11 @@ function OtpPage() {
     <section className="card">
       <h2>Email OTP</h2>
       <form onSubmit={onSend} className="grid">
-        <input placeholder="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <input placeholder="Enter email to receive OTP" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <button type="submit">Send OTP</button>
       </form>
       <form onSubmit={onVerify} className="grid">
-        <input placeholder="code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+        <input placeholder="Enter 6-digit OTP code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
         <button type="submit">Verify OTP</button>
       </form>
     </section>

@@ -72,6 +72,10 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
+.nav-button {
+  cursor: pointer;
+}
+
 .nav-pill.active {
   color: #0f172a;
   background: #ffffff;
@@ -144,6 +148,68 @@ pre {
 .feature-tile p {
   margin: 0;
   font-size: 14px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.result-table th,
+.result-table td {
+  border: 1px solid #cbd5e1;
+  padding: 8px;
+  text-align: left;
+}
+
+.result-table th {
+  background: #e2e8f0;
+}
+
+.error-text {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.mt-2 {
+  margin-top: 8px;
+}
+
+.mt-3 {
+  margin-top: 12px;
+}
+
+.rule-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.rule-list.compact {
+  gap: 4px;
+  font-size: 14px;
+}
+
+.language-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.language-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f8fafc;
 }
 
 @media (max-width: 768px) {

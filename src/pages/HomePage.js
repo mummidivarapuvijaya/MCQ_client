@@ -7,7 +7,7 @@ function HomePage() {
   return (
     <>
       <section className="hero-banner">
-        <h2>Havi Tech Solution Online Exam</h2>
+        <h2>Hanvi Tech Solution Online Exam</h2>
         <p>
           Secure MCQ platform with OTP verification, role-based access, anti-cheat monitoring, and trusted backend result calculation.
         </p>

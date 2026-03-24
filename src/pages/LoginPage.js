@@ -24,8 +24,8 @@ function LoginPage() {
     <section className="card">
       <h2>Login</h2>
       <form onSubmit={onSubmit} className="grid">
-        <input placeholder="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input placeholder="password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <input placeholder="Enter registered email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <input placeholder="Enter account password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <button type="submit">Login</button>
       </form>
     </section>

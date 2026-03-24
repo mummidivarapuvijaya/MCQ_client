@@ -29,12 +29,20 @@ function RegisterPage() {
     <section className="card">
       <h2>Register</h2>
       <form onSubmit={onSubmit} className="grid">
-        <input placeholder="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <input placeholder="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input placeholder="password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <input placeholder="education" value={form.education} onChange={(e) => setForm({ ...form, education: e.target.value })} />
-        <input placeholder="courseCode" type="number" value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: Number(e.target.value) })} />
-        <button type="submit">Register</button>
+        <input placeholder="Enter full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input placeholder="Enter email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <input placeholder="Enter password (min 8 characters)" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <input placeholder="Enter education (e.g., B.Tech CSE)" value={form.education} onChange={(e) => setForm({ ...form, education: e.target.value })} />
+        <input placeholder="Enter course code (e.g., 101)" type="number" value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: Number(e.target.value) })} />
+        <label className="d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            checked={form.termsAccepted}
+            onChange={(e) => setForm({ ...form, termsAccepted: e.target.checked })}
+          />
+          <span>I accept Terms & Conditions (mandatory)</span>
+        </label>
+        <button type="submit" disabled={!form.termsAccepted}>Register</button>
       </form>
     </section>
   );

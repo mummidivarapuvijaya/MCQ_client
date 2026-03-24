@@ -1,24 +1,34 @@
 import { useState } from 'react';
+import { toast } from 'react-toastify';
 import { useApiAction } from '../hooks/useApiAction';
 import { useAppContext } from '../context/AppContext';
 import { useCheatGuard } from '../hooks/useCheatGuard';
 
+const LANGUAGE_OPTIONS = [
+  { code: 1001, label: 'JavaScript' },
+  { code: 1002, label: 'Python' },
+  { code: 1003, label: 'Java' },
+  { code: 1004, label: 'C++' },
+  { code: 1005, label: 'SQL' },
+  { code: 1006, label: 'Aptitude' }
+];
+
 function ExamPage() {
   const { callApi } = useApiAction();
   const { token, examCode, setExamCode, examId, setExamId, examQuestions, setExamQuestions } = useAppContext();
-  const [startForm, setStartForm] = useState({ courseCode: 101, languageCodes: '1001,1002,1003,1004,1005,1006' });
+  const [startForm, setStartForm] = useState({ courseCode: 101, languageCodes: LANGUAGE_OPTIONS.map((l) => l.code) });
   const [startSummary, setStartSummary] = useState(null);
   const [submitResult, setSubmitResult] = useState(null);
   const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
 
   useCheatGuard();
 
   const onStart = async (e) => {
     e.preventDefault();
-    const languageCodes = startForm.languageCodes
-      .split(',')
-      .map((v) => Number(v.trim()))
-      .filter((n) => Number.isFinite(n));
+    const languageCodes = startForm.languageCodes;
+    if (languageCodes.length !== 6 || !termsAccepted || !cameraReady) return;
     const data = await callApi('/exam/start', 'POST', { courseCode: Number(startForm.courseCode), languageCodes });
     if (data?.examCode) setExamCode(String(data.examCode));
     if (data?.examId) setExamId(String(data.examId));
@@ -40,7 +50,12 @@ function ExamPage() {
       selectedIndex: selectedAnswers[q.examQuestionId] ?? null
     }));
     const data = await callApi('/exam/submit', 'POST', { examCode: Number(examCode), answers });
-    if (data && !data.error) setSubmitResult(data);
+    if (data && !data.error) {
+      setSubmitResult(data);
+      setExamCode('');
+      setExamId('');
+      setExamQuestions([]);
+    }
   };
 
   const onSelectOption = (examQuestionId, optionIndex) => {
@@ -57,15 +72,71 @@ function ExamPage() {
     setSelectedAnswers({});
     setStartSummary(null);
     setSubmitResult(null);
+    setTermsAccepted(false);
+    setCameraReady(false);
+  };
+
+  const onToggleLanguage = (code) => {
+    setStartForm((prev) => {
+      const alreadySelected = prev.languageCodes.includes(code);
+      if (alreadySelected) {
+        return { ...prev, languageCodes: prev.languageCodes.filter((value) => value !== code) };
+      }
+      if (prev.languageCodes.length >= 6) {
+        return prev;
+      }
+      return { ...prev, languageCodes: [...prev.languageCodes, code] };
+    });
+  };
+
+  const onRequestCameraPermission = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setCameraReady(true);
+      toast.success('Camera and microphone permission granted');
+    } catch (_error) {
+      setCameraReady(false);
+      toast.error('Camera and microphone permissions are required to start exam');
+    }
   };
 
   return (
     <section className="card">
       <h2>Exam</h2>
+      <div className="card mt-2">
+        <h5>Terms & Conditions (Mandatory)</h5>
+        <ul className="rule-list compact">
+          <li>You must keep camera and microphone enabled during the exam.</li>
+          <li>Do not switch tabs, minimize window, or use back navigation.</li>
+          <li>Copy, cut, right-click, inspect and devtools are prohibited.</li>
+          <li>Cheating events can auto-submit your exam.</li>
+        </ul>
+        <label className="d-flex align-items-center gap-2 mt-2">
+          <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
+          <span>I accept these exam terms and conditions</span>
+        </label>
+        <div className="row mt-2">
+          <button type="button" onClick={onRequestCameraPermission}>Allow Camera & Mic</button>
+          <div><strong>Camera/Mic Status:</strong> {cameraReady ? 'Allowed' : 'Not Allowed'}</div>
+        </div>
+      </div>
       <form onSubmit={onStart} className="grid">
-        <input placeholder="courseCode" type="number" value={startForm.courseCode} onChange={(e) => setStartForm({ ...startForm, courseCode: Number(e.target.value) })} />
-        <input placeholder="languageCodes comma separated" value={startForm.languageCodes} onChange={(e) => setStartForm({ ...startForm, languageCodes: e.target.value })} />
-        <button type="submit" disabled={!token}>Start Exam</button>
+        <input placeholder="Enter course code (e.g., 101)" type="number" value={startForm.courseCode} onChange={(e) => setStartForm({ ...startForm, courseCode: Number(e.target.value) })} />
+        <div className="language-grid">
+          {LANGUAGE_OPTIONS.map((language) => (
+            <label key={language.code} className="language-item">
+              <input
+                type="checkbox"
+                checked={startForm.languageCodes.includes(language.code)}
+                onChange={() => onToggleLanguage(language.code)}
+              />
+              <span>{language.label} ({language.code})</span>
+            </label>
+          ))}
+        </div>
+        <div><strong>Selected:</strong> {startForm.languageCodes.length}/6</div>
+        <button type="submit" disabled={!token || startForm.languageCodes.length !== 6 || !termsAccepted || !cameraReady}>Start Exam</button>
       </form>
       <div className="row">
         <div className="card p-2"><strong>Exam Code:</strong> {examCode || '-'}</div>
@@ -80,8 +151,8 @@ function ExamPage() {
           <h5>Exam Started</h5>
           <div><strong>Exam Code:</strong> {startSummary.examCode}</div>
           <div><strong>Total Questions:</strong> {startSummary.totalQuestions}</div>
-          <div><strong>Monitoring:</strong> Active (tab/blur/copy/right-click/devtools)</div>
-          <div><strong>Policy:</strong> 2 warnings, then exam auto-cancel.</div>
+          <div><strong>Monitoring:</strong> Active (tab/blur/copy/right-click/devtools/screenshot)</div>
+          <div><strong>Policy:</strong> Repeated violations will auto-submit exam.</div>
         </div>
       ) : null}
       {examQuestions.length > 0 && !submitResult ? (

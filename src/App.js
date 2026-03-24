@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage';
 import OtpPage from './pages/OtpPage';
 import ProfilePage from './pages/ProfilePage';
 import ExamPage from './pages/ExamPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 import { ToastContainer } from 'react-toastify';
 import './App.css';
 
@@ -21,6 +22,7 @@ function App() {
           <Route path="/auth/otp" element={<OtpPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/exam" element={<ExamPage />} />
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
